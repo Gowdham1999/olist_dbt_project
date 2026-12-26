@@ -1,0 +1,14 @@
+sources:
+  - name: sources
+    database: brazilian_olist  
+    schema: sources  
+    tables:
+      - name: olist_customers
+      - name: olist_geolocation
+      - name: olist_order_items
+      - name: olist_order_payments
+      - name: olist_order_reviews
+      - name: olist_orders
+      - name: olist_products
+      - name: olist_sellers
+      - name: olist_product_category_name
