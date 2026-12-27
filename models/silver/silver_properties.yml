@@ -1,0 +1,123 @@
+models:
+  - name: slv_customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+
+  - name: slv_geolocation
+    columns:
+      - name: geolocation_zip_code_prefix
+        data_tests:
+          - not_null          
+          - unique
+
+  - name: slv_sellers
+    columns:
+      - name: seller_id
+        data_tests:
+          - not_null  
+          - unique            
+
+  - name: slv_category_translations
+    columns:
+      - name: product_category_name
+        data_tests:
+          - not_null  
+          - unique             
+
+  - name: slv_products
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null  
+          - unique   
+      - name: product_category_name_english
+        data_tests:
+          - not_null        
+          
+  - name: slv_orders
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ['DELIVERED', 'INVOICED', 'SHIPPED', 'PROCESSING', 'UNAVAILABLE', 'CANCELED', 'CREATED', 'APPROVED']
+
+      - name: customer_id
+        data_tests:              
+          - relationships:
+              arguments:
+                  to: ref('slv_customers')  
+                  field: customer_id
+
+  - name: slv_order_items
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null          
+      - name: order_item_id
+        data_tests:
+          - not_null   
+      - name: product_id
+        data_tests:
+          - not_null   
+      - name: seller_id
+        data_tests:
+          - not_null       
+      - name: order_id
+        data_tests:              
+          - relationships:
+              arguments:
+                  to: ref('slv_orders')  
+                  field: order_id           
+      - name: product_id
+        data_tests:              
+          - relationships:
+              arguments:
+                  to: ref('slv_products')  
+                  field: product_id  
+      - name: seller_id
+        data_tests:              
+          - relationships:
+              arguments:
+                  to: ref('slv_sellers')  
+                  field: seller_id        
+                  
+  - name: slv_order_payments
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null  
+          - relationships:
+              arguments:
+                  to: ref('slv_orders')  
+                  field: order_id          
+      - name: payment_sequential
+        data_tests:
+          - not_null   
+      - name: payment_type
+        data_tests:
+          - not_null    
+          - accepted_values:
+              values: ['CREDIT_CARD', 'BOLETO', 'VOUCHER', 'DEBIT_CARD', 'NOT_DEFINED']                                       
+
+  - name: slv_order_reviews
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null   
+          - relationships:
+              arguments:
+                  to: ref('slv_orders')  
+                  field: order_id          
+      - name: review_id
+        data_tests:
+          - not_null                
