@@ -1,0 +1,496 @@
+models:
+  - name: dim_customers
+    description: >
+      Gold customer dimension containing customer details and geographical
+      information for the Brazilian Olist e-commerce dataset. Enriches
+      customer records with latitude and longitude using the customer's
+      ZIP code prefix.
+
+    columns:
+      - name: customer_sk
+        description: >
+          Surrogate key generated from customer_id. Provides a warehouse-
+          specific identifier for each customer record.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: >
+          Customer identifier associated with an order in the Olist dataset.
+          Used as the business key for this dimension. Note that the same
+          underlying customer may have multiple customer_id values across
+          different orders.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_unique_id
+        description: >
+          Persistent identifier representing the underlying customer across
+          multiple orders. Use this column rather than customer_id when
+          identifying unique customers and analysing repeat purchasing
+          behaviour. A customer may have multiple customer_id values but
+          share the same customer_unique_id.
+
+      - name: customer_zip_code_prefix
+        description: >
+          First five digits of the customer's ZIP code. Used to join customer
+          records with the geolocation dataset.
+
+      - name: customer_city
+        description: >
+          City associated with the customer's delivery address.
+
+      - name: customer_state
+        description: >
+          Brazilian state abbreviation associated with the customer's
+          delivery address.
+
+      - name: geolocation_lat
+        description: >
+          Latitude coordinate obtained from the geolocation dataset based
+          on the customer's ZIP code prefix.
+
+      - name: geolocation_lng
+        description: >
+          Longitude coordinate obtained from the geolocation dataset based
+          on the customer's ZIP code prefix.
+
+      - name: gold_loaded_at
+        description: >
+          Timestamp indicating when the Gold dimension model was executed
+          and the record was loaded into the Gold layer.
+
+
+  - name: dim_sellers
+    description: >
+      Gold seller dimension containing seller identification and location
+      details from the Brazilian Olist e-commerce dataset. Enriches seller
+      records with geographical information using the seller ZIP code prefix.
+
+    columns:
+      - name: seller_sk
+        description: >
+          Surrogate key generated from seller_id. Provides a warehouse-
+          specific identifier for each seller record.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: seller_id
+        description: >
+          Unique business identifier assigned to each seller in the Olist
+          dataset. Used to identify sellers across orders.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: seller_zip_code_prefix
+        description: >
+          First five digits of the seller's ZIP code. Used to join seller
+          records with the geolocation dataset.
+
+      - name: seller_city
+        description: >
+          City in Brazil where the seller is located.
+
+      - name: seller_state
+        description: >
+          Brazilian state abbreviation representing the seller's location.
+
+      - name: gold_loaded_at
+        description: >
+          Timestamp indicating when the seller dimension model was executed
+          and the record was loaded into the Gold layer.
+
+      - name: geolocation_lat
+        description: >
+          Latitude coordinate obtained from the geolocation dataset based
+          on the seller's ZIP code prefix.
+
+      - name: geolocation_lng
+        description: >
+          Longitude coordinate obtained from the geolocation dataset based
+          on the seller's ZIP code prefix.
+
+  - name: dim_products
+    description: >
+      Gold product dimension containing product attributes, category
+      information, and physical measurements from the Brazilian Olist
+      e-commerce dataset. Includes English category translations and
+      derived product attributes for analytical use.
+
+    columns:
+      - name: product_sk
+        description: >
+          Surrogate key generated from product_id. Provides a warehouse-
+          specific identifier for each product record.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: product_id
+        description: >
+          Unique business identifier assigned to each product in the
+          Olist dataset.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: product_category_name
+        description: >
+          Original product category name in Portuguese as provided
+          in the Olist dataset.
+
+      - name: product_category_name_english
+        description: >
+          English translation of the original Portuguese product
+          category name. Useful for English-language reporting
+          and analytical queries.
+
+      - name: has_category_translation
+        description: >
+          Boolean indicator showing whether an English translation
+          is available for the product category.
+
+      - name: product_name_length
+        description: >
+          Length of the product name, measured by the number of
+          characters.
+
+      - name: product_description_length
+        description: >
+          Length of the product description, measured by the number
+          of characters.
+
+      - name: product_photos_qty
+        description: >
+          Number of photos associated with the product in the
+          Olist dataset.
+
+      - name: product_weight_g
+        description: >
+          Product weight measured in grams.
+
+      - name: product_length_cm
+        description: >
+          Product length measured in centimetres.
+
+      - name: product_height_cm
+        description: >
+          Product height measured in centimetres.
+
+      - name: product_width_cm
+        description: >
+          Product width measured in centimetres.
+
+      - name: product_volume_cm3
+        description: >
+          Product volume measured in cubic centimetres. Derived
+          from product length, height, and width.
+
+      - name: gold_loaded_at
+        description: >
+          Timestamp indicating when the product dimension model
+          was executed and the record was loaded into the Gold layer.       
+
+  - name: dim_geography
+    description: >
+      Gold geography dimension containing geographical information
+      associated with ZIP code prefixes in the Brazilian Olist
+      e-commerce dataset. Provides location coordinates, city,
+      and state information for geographical analysis.
+
+    columns:
+      - name: geography_sk
+        description: >
+          Surrogate key generated from geolocation_zip_code_prefix.
+          Provides a warehouse-specific identifier for each
+          geography record.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: geolocation_zip_code_prefix
+        description: >
+          First five digits of a Brazilian ZIP code. Used as the
+          geographical identifier to associate customers and sellers
+          with their respective locations.
+
+      - name: geolocation_lat
+        description: >
+          Latitude coordinate representing the geographical location
+          associated with the ZIP code prefix.
+
+      - name: geolocation_lng
+        description: >
+          Longitude coordinate representing the geographical location
+          associated with the ZIP code prefix.
+
+      - name: geolocation_city
+        description: >
+          City name associated with the geographical location.
+
+      - name: geolocation_state
+        description: >
+          Brazilian state abbreviation associated with the
+          geographical location.
+
+      - name: gold_loaded_at
+        description: >
+          Timestamp indicating when the geography dimension model
+          was executed and the record was loaded into the Gold layer.
+
+  - name: dim_date
+    description: >
+      Gold date dimension containing a complete calendar for the
+      year 2016. Provides standard calendar attributes to support
+      time-based reporting, trend analysis, and business intelligence.
+
+    columns:
+      - name: date_key
+        description: >
+          Integer date key in YYYYMMDD format. Acts as the unique
+          identifier for each calendar date.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: date_day
+        description: >
+          Calendar date represented as a DATE data type.
+
+      - name: year
+        description: >
+          Calendar year extracted from the date.
+
+      - name: quarter
+        description: >
+          Calendar quarter, ranging from 1 to 4.
+
+      - name: month
+        description: >
+          Numeric calendar month, ranging from 1 to 12.
+
+      - name: month_name
+        description: >
+          Full calendar month name, such as January or February.
+
+      - name: week_of_year
+        description: >
+          Week number within the calendar year.
+
+      - name: day_of_month
+        description: >
+          Day number within the month, ranging from 1 to 31.
+
+      - name: day_of_week
+        description: >
+          Numeric day of the week. Sunday is 1 and Saturday is 7.
+
+      - name: is_weekend
+        description: >
+          Boolean indicator identifying whether the date falls
+          on a Saturday or Sunday.
+          
+  - name: fct_orders
+    description: >
+      Gold order fact table containing order-level information,
+      customer details, payment summaries, item metrics, review
+      information, and delivery performance from the Brazilian
+      Olist e-commerce dataset. Combines multiple Silver models
+      and customer and date dimensions to support sales,
+      payment, customer, and operational analysis.
+      Grain: One row per order_id.
+
+    columns:
+      - name: order_sk
+        description: >
+          Surrogate key generated from order_id. Provides a
+          warehouse-specific identifier for each order.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: >
+          Unique business identifier assigned to each order
+          in the Olist dataset. Represents the grain of this
+          fact table: one row per order.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_sk
+        description: >
+          Surrogate key referencing the customer dimension.
+          Connects each order to its associated customer.
+
+      - name: order_purchase_date_key
+        description: >
+          Date key referencing the date dimension, representing
+          the date on which the order was purchased.
+
+      - name: order_status
+        description: >
+          Current status of the order, such as delivered,
+          shipped, canceled, or unavailable.
+
+      - name: is_delivered
+        description: >
+          Boolean indicator identifying whether the order
+          has been successfully delivered.
+
+      - name: is_canceled
+        description: >
+          Boolean indicator identifying whether the order
+          has been canceled.
+
+      - name: items_count
+        description: >
+          Number of items associated with the order.
+
+      - name: items_subtotal
+        description: >
+          Total product price for all items within the order,
+          excluding freight charges.
+
+      - name: freight_total
+        description: >
+          Total freight charges associated with all items
+          within the order.
+
+      - name: order_gmv
+        description: >
+          Gross merchandise value at order level, calculated
+          as items_subtotal plus freight_total.
+
+      - name: payment_total
+        description: >
+          Total payment value recorded across all payment
+          transactions associated with the order.
+
+      - name: payment_installments_max
+        description: >
+          Maximum number of installments recorded across
+          the payment transactions associated with the order.
+
+      - name: payment_types_count
+        description: >
+          Number of distinct payment types used for the order,
+          such as credit card, boleto, voucher, or debit card.
+
+      - name: latest_review_score
+        description: >
+          Most recent review score submitted for the order,
+          based on the review answer timestamp.
+
+      - name: delivery_days_actual
+        description: >
+          Actual delivery duration measured in days,
+          representing the time taken to deliver the order.
+
+      - name: delivery_vs_estimated_days
+        description: >
+          Difference between actual delivery duration and
+          estimated delivery duration, measured in days.
+          A positive value indicates late delivery, while
+          a negative value indicates early delivery.
+
+      - name: gold_loaded_at
+        description: >
+          Timestamp indicating when the order fact model
+          was executed and the record was loaded into
+          the Gold layer.     
+
+  - name: fct_order_items
+    description: >
+      Gold order items fact table containing item-level transaction
+      details from the Brazilian Olist e-commerce dataset. Connects
+      individual order items with product, seller, order, and date
+      dimensions. Supports analysis of product sales, freight costs,
+      seller performance, and order item values.
+      Grain: One row per order_id and order_item_id.
+
+    columns:
+      - name: order_item_sk
+        description: >
+          Surrogate key generated from the combination of order_id
+          and order_item_id. Provides a warehouse-specific identifier
+          for each individual order item.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: >
+          Business identifier of the order to which the item belongs.
+          Multiple order items can be associated with the same order.
+
+      - name: order_item_id
+        description: >
+          Sequential item identifier within an order. Combined with
+          order_id, it uniquely identifies an individual order item.
+
+      - name: customer_sk
+        description: >
+          Customer surrogate key associated with the order.
+          Identifies the customer who placed the order.
+
+      - name: product_sk
+        description: >
+          Surrogate key referencing the product dimension.
+          Identifies the product associated with the order item.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sk
+
+      - name: seller_sk
+        description: >
+          Surrogate key referencing the seller dimension.
+          Identifies the seller responsible for the order item.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_sk
+
+      - name: shipping_limit_date_key
+        description: >
+          Date key referencing the date dimension, representing
+          the seller's shipping deadline for the order item.
+
+      - name: order_status
+        description: >
+          Current status of the order associated with the item,
+          such as delivered, shipped, canceled, or unavailable.
+        data_tests:
+          - not_null
+
+      - name: price
+        description: >
+          Price charged for the individual product item,
+          excluding freight charges.
+        data_tests:
+          - not_null
+
+      - name: freight_value
+        description: >
+          Freight charge associated with the individual order item.
+        data_tests:
+          - not_null
+
+      - name: total_item_value
+        description: >
+          Total value of the individual order item, calculated
+          as the product price plus its associated freight charge.
+        data_tests:
+          - not_null
+
+      - name: gold_loaded_at
+        description: >
+          Timestamp indicating when the order items fact model
+          was executed and the record was loaded into the Gold layer.                    
